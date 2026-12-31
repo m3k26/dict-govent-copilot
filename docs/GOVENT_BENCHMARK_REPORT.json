@@ -1,0 +1,44 @@
+{
+  "baseline_flat_chunk": {
+    "MandatoryStarClauseRecall": 0.424242,
+    "MarkedClauseRecall": 0.354167,
+    "CrossPackagePrecision": 0.5,
+    "Recall@5": 0.833333,
+    "MRR": 0.501389,
+    "NDCG@5": 0.416574,
+    "DeviationAuditAccuracy": null,
+    "SLADispatchAccuracy": null,
+    "PIIRedactionRecall": null,
+    "PIIFalsePositiveRate": null,
+    "RestoreAccuracy": null,
+    "AvgLatencyMs": 14.7182
+  },
+  "tree_only_routing": {
+    "MandatoryStarClauseRecall": 0.515152,
+    "MarkedClauseRecall": 0.5625,
+    "CrossPackagePrecision": 1.0,
+    "Recall@5": 0.75,
+    "MRR": 0.877778,
+    "NDCG@5": 0.715853,
+    "DeviationAuditAccuracy": null,
+    "SLADispatchAccuracy": null,
+    "PIIRedactionRecall": null,
+    "PIIFalsePositiveRate": null,
+    "RestoreAccuracy": null,
+    "AvgLatencyMs": 1.8356
+  },
+  "govent_dict_full": {
+    "MandatoryStarClauseRecall": 1.0,
+    "MarkedClauseRecall": 1.0,
+    "CrossPackagePrecision": 1.0,
+    "Recall@5": 0.958333,
+    "MRR": 0.944444,
+    "NDCG@5": 0.928835,
+    "DeviationAuditAccuracy": 1.0,
+    "SLADispatchAccuracy": 0.916667,
+    "PIIRedactionRecall": 1.0,
+    "PIIFalsePositiveRate": 0.0,
+    "RestoreAccuracy": 1.0,
+    "AvgLatencyMs": 4.6144
+  }
+}

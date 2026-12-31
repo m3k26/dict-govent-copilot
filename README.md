@@ -1,3 +1,44 @@
+# 🏛️ DICT-GovEnt-Copilot — 基于 PageIndex 层级文档树推理的运营商政企招投标审查与 SLA 工单智能支撑系统
+
+> 基于 [VectifyAI/PageIndex](https://github.com/VectifyAI/PageIndex) (MIT License) 深度二次开发，面向**三大运营商（中国移动 / 中国电信 / 中国联通）政企服务、解决方案支撑与 DICT 数字化交付**的无向量层级目录树推理与智能工单合规支撑系统。
+>
+> 📖 **[运营商政企岗项目演示、双版本简历模板与面试指南 (GOVENT_DICT_GUIDE_CN.md)](./GOVENT_DICT_GUIDE_CN.md)** · 📊 **[36 题政企招投标与重保工单离线消融报告](./docs/GOVENT_BENCHMARK_REPORT.md)** · 🧩 **[核心源码 (`pageindex/govent/`)](./pageindex/govent/)**
+
+### 核心二次开发特性（Telecom Carrier Gov-Enterprise DICT Highlights）
+
+- **政企公文/招标书层级章节树构建 (`tree_builder.py`)**：支持多页中文 PDF (`pypdf`) 与 Markdown 招标文件、云网融合服务合同解析，精准识别 `第X章 / 分包X / 第X节 / 一、(一) / 1.1` 公文层级并持久化为兼容 `PageIndex` 原生结构的 SQLite 文档树，自动抽取 `★/※` 实质性废标项、`▲` 重点评分项、国产化信创要求与 SLA 违约金条款。
+- **跨分包树引导混合检索与 `★` 条款零遗漏扫描 (`tree_retriever.py`)**：先按章节面包屑与分包边界（严防“分包一：政务云”与“分包二：SD-WAN 专网”参数混淆）剪枝路由，再在子树内融合 `Okapi BM25 + 384维特征向量 + RRF (k=60)`，并提供不受 Top-K 截断限制的全量标记条款扫描，将 `★` 废标条款召回率从平铺切片的 **42.42% 提升至 100%**，跨分包精准率从 **50% 提升至 100%**，检索耗时从 **14.72 ms 降至 4.61 ms**。
+- **政企 DICT 产品与信创底座点对点偏离核验 (`bid_auditor.py`)**：内置七大运营商政企标准产品族（OTN/MPLS 精品专线、SD-WAN 快线、鲲鹏/海光+麒麟/UOS+达梦/OceanBase+国密 SM2/3/4 政务信创云、5G UPF/MEC 下沉专网、等保三级 MSSP 安全托管、智算一体机及资质池），自动完成单位换算与点对点比对，生成 `正偏离 / 无偏离 / 负偏离废标高危预警` 及售前补救建议。
+- **AAA/AA/A 级 SLA 违约倒计时与 BSS/OSS 跨专业线派单 (`sla_dispatcher.py`)**：匹配客户签约 SLA 等级，自动测算响应与 RTO 恢复剩余分钟数及阶梯赔付风险，按故障域精准调度至 `云网运营中心(NOC专线班组)`、`省云资源池运维组`、`5G行业专网维护中心`、`网信安全支撑中心`，并在 P0/P1 重保场景自动联动 `政企客户经理(AM)` 与 `解决方案经理(SM)` 输出标准化客情安抚通报。
+- **政务涉敏数据不出域可逆脱敏网关 (`pii_guard.py`)**：在诊断前对手机号/固话、身份证、统一社会信用代码、政企专线电路代号（如 `GD-GZ-OTN-...`）、政务内网 IP/CIDR 段及银行账号执行 100% 本地占位脱敏与受控还原，对普通条款编号零误杀。
+- **标准 `stdio MCP` 与 `FastAPI` 双接口服务 (`mcp_server.py` / `api.py`)**：提供 5 个标准 JSON-RPC 2.0 MCP 工具与 8 个 `/api/govent/*` REST 接口，保持上游 `import pageindex` 100% 零重依赖惰性加载契约。
+
+### 离线三组消融评测实测结果（18 份政企标书与合同[含 9 页中文 PDF] · 36 道黄金实战题）
+
+| 指标 | `baseline_flat_chunk` (280字平铺切片) | `tree_only_routing` (纯目录树路由) | `govent_dict_full` (完整政企支撑流程) |
+| --- | ---: | ---: | ---: |
+| **`★` 实质性废标条款召回率** | 42.42% | 51.52% | **100.00%** |
+| **跨分包防混淆精准率 (`分包一 vs 分包二`)** | 50.00% | 100.00% | **100.00%** |
+| **Recall@5** | 83.33% | 75.00% | **95.83%** |
+| **MRR** | 0.5014 | 0.8778 | **0.9444** |
+| **NDCG@5** | 0.4166 | 0.7159 | **0.9288** |
+| **点对点信创与技术偏离核验准确率** | — | — | **100.00%** |
+| **SLA 评级与 BSS/OSS 跨域派单准确率** | — | — | **91.67%** |
+| **政企涉敏数据脱敏召回率 / 误杀率** | — | — | **100.00% / 0.00%** |
+| **平均单题处理延迟** | 14.72 ms | 1.84 ms | **4.61 ms** |
+
+```powershell
+# 零配置离线复现全部 29 项单元测试与 36 题政企评测基准（无需 API Key 或外部数据库）
+python -m unittest discover -s tests/govent -p "test_*.py" -v
+python benchmarks/govent_bench/test_govent_bench.py -v
+python benchmarks/govent_bench/run_benchmark.py
+```
+
+---
+
+<details>
+<summary><b>⬇️ 点击展开上游底座说明 (Upstream Base: VectifyAI/PageIndex README & MIT License)</b></summary>
+
 <div align="center">
   
 <a href="https://vectify.ai/pageindex" target="_blank">
@@ -613,3 +654,6 @@ PageIndex Blog, Sep 2025.
 © 2026 [PageIndex AI](https://pageindex.ai)
 
 <img width="288" height="80" alt="pageindex-wordmark-animated-288-warm" src="https://github.com/user-attachments/assets/e1c677f2-b590-4ffc-859d-e8cc7d794bdf" />
+
+
+</details>
